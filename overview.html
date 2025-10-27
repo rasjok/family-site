@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stamtræ – Oversigt</title>
+  <style>
+    html, body { height:100%; margin:0; background:#1e1e1e; color:#e8e8e8; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; }
+    .viewer-toolbar {
+      position: fixed; top: 10px; left: 10px; z-index: 10;
+      background:#fff; color:#111; border:1px solid #ddd; border-radius:8px;
+      padding:6px 8px; display:flex; gap:6px; align-items:center;
+    }
+    .viewer-toolbar a { text-decoration:none; color:#111; margin-right:6px; }
+    .viewer-toolbar button { padding:4px 8px; }
+    .stage { width:100vw; height:100vh; overflow:hidden; }
+    #svgHost { width:100%; height:100%; }
+    /* Thinner edges for readability on large graphs */
+    #svgHost svg .edgePath path { stroke-width:1; }
+  </style>
+</head>
+<body>
+  <div class="viewer-toolbar">
+    <a href="index.html">⟵ Tilbage</a>
+    <button id="fitBtn">Fit</button>
+    <button id="centerBtn">Center</button>
+    <button id="zin">+</button>
+    <button id="zout">−</button>
+    <span id="scale">100%</span>
+  </div>
+
+  <div class="stage">
+    <div id="svgHost" aria-label="stamtræ – oversigt"></div>
+  </div>
+
+  <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+
+  <script>
+    // Mermaid configuration (manual render)
+    mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "loose", flowchart: { curve: "basis" } });
+
+    // FULL overview diagram (all branches). Do not add backticks here.
+    const graph = `
+graph TD
+  H[Helga Nielsen Pedersen<br/>f. 05.06.1905 – d. 26.09.1969]
+  M[Martin Christensen<br/>f. 08.02.1927 – d. 04.07.1985]
+  U0((Ægteskab))
+  H --- U0
+  M --- U0
+
+  ING[Ingrid Christensen<br/>f. 22.02.1928 – d. ca. 1987]
+  ANNA[Anna Christensen<br/>f. 10.05.1929]
+  KRIS[Kristen Christensen<br/>f. 12.10.1931 – d. 06.06.2009]
+  EDI[Edith Christensen<br/>f. 10.02.1934 – d. 2011?]
+  ANDR[Andreas Christensen<br/>f. 20.10.1935 – d. 04.11.2009]
+  TAG[Tage Christensen<br/>f. 11.02.1939 – d. 05.04.2000]
+  BENT[Bent Christensen<br/>f. 25.10.1944]
+
+  U0 --- ING
+  U0 --- ANNA
+  U0 --- KRIS
+  U0 --- EDI
+  U0 --- ANDR
+  U0 --- TAG
+  U0 --- BENT
+
+  %% Ingrid
+  CALLE[Calle Schrøder<br/>f. 06.04.1926]
+  U1((Ægteskab))
+  ING --- U1
+  CALLE --- U1
+
+  %% Anna
+  IVER[Iver Larsen<br/>f. 15.06.1918]
+  U2((Ægteskab))
+  ANNA --- U2
+  IVER --- U2
+  TOVE[Tove Larsen<br/>f. 04.06.1955]
+  KAJ[Kaj Larsen<br/>f. 16.04.1958]
+  U2 --- TOVE
+  U2 --- KAJ
+  ANNEM[Anne Mette<br/>f. 01.01.1984]
+  TOVE --- ANNEM
+  METTE[Mette<br/>f. 20.07.1992]
+  LYKKE[Lykke<br/>f. 20.07.1992]
+  KAJ --- METTE
+  KAJ --- LYKKE
+
+  %% Kristen
+  ANNIC[Anni Christensen<br/>f. 28.04.1935]
+  U3((Ægteskab))
+  KRIS --- U3
+  ANNIC --- U3
+  IVAN[Ivan Christensen<br/>f. 17.05.1956]
+  LENE[Lene Christensen<br/>f. 18.07.1958]
+  CARSC[Carsten Christensen<br/>f. 23.03.1965]
+  KIRST[Kirsten Christensen<br/>f. 27.11.1966]
+  U3 --- IVAN
+  U3 --- LENE
+  U3 --- CARSC
+  U3 --- KIRST
+
+  ANNIG[Anni Gamskjær<br/>f. 10.07.1957]
+  U3A((Papirløst))
+  IVAN --- U3A
+  ANNIG --- U3A
+
+  CHRB[Christian Bundgaard<br/>f. 27.04.1955]
+  U3B((Ægteskab))
+  LENE --- U3B
+  CHRB --- U3B
+  HELLEB[Helle Bundgaard<br/>f. 26.01.1975]
+  PIAB[Pia Bundgaard<br/>f. 09.02.1978]
+  MARTB[Martin Bundgaard<br/>f. 21.09.1980]
+  DORTB[Dorte Bundgaard<br/>f. 28.10.1984]
+  U3B --- HELLEB
+  U3B --- PIAB
+  U3B --- MARTB
+  U3B --- DORTB
+
+  OLEO[Ole Olesen<br/>f. 26.01.1974]
+  U3C((Ægteskab))
+  PIAB --- U3C
+  OLEO --- U3C
+  KATRINEO[Katrine Olesen<br/>f. 27.01.2007]
+  TEISO[Teis Olesen<br/>f. 27.01.2007]
+  U3C --- KATRINEO
+  U3C --- TEISO
+
+  HENRIKO[Henrik Olsen<br/>f. 16.01.1956]
+  U3D((Ægteskab))
+  KIRST --- U3D
+  HENRIKO --- U3D
+
+  %% Edith
+  SVEND[Svend Erik Jensen<br/>f. 02.05.1932]
+  U4((Ægteskab))
+  EDI --- U4
+  SVEND --- U4
+  RITA[Rita Jensen<br/>f. 26.11.1955]
+  ELINJ[Elin Jensen<br/>f. 16.03.1958]
+  NIELSK[Niels Kristian Jensen<br/>f. 19.04.1961]
+  MICHAELK[Michael Kjærsgaard<br/>f. 14.04.1965]
+  U4 --- RITA
+  U4 --- ELINJ
+  U4 --- NIELSK
+  U4 --- MICHAELK
+
+  JOHNP[John Peter Poulsen<br/>f. 05.06.1946]
+  U4A((Ægteskab))
+  RITA --- U4A
+  JOHNP --- U4A
+  KARINAP[Karina Beg Poulsen<br/>f. 12.12.1978]
+  HEINRP[Heinrich Beg Poulsen<br/>f. 15.12.1981]
+  NATASJAP[Natasja Beg Poulsen<br/>f. 12.10.2001]
+  U4A --- KARINAP
+  U4A --- HEINRP
+  U4A --- NATASJAP
+
+  JANG[Jan Grønhøj]
+  U4B((Ægteskab))
+  ELINJ --- U4B
+  JANG --- U4B
+  ANITTAG[Anitta Grønhøj<br/>f. 16.12.1981]
+  JONASG[Jonas Grønhøj<br/>f. 21.01.1986]
+  HELENEG[Helene Grønhøj<br/>f. 11.01.1989]
+  RUNEG[Rune Grønhøj<br/>f. 05.12.1996]
+  U4B --- ANITTAG
+  U4B --- JONASG
+  U4B --- HELENEG
+  U4B --- RUNEG
+
+  HELLEN[Helle Nielsen<br/>f. 13.07.1986]
+  U4C((Ægteskab))
+  NIELSK --- U4C
+  HELLEN --- U4C
+  JIMMI[Jimmi Julian Jensen<br/>f. 02.02.1996]
+  CHRISJ[Christina Jensen<br/>f. 30.10.1998]
+  ANITTAN[Anitta Normo<br/>f. 13.07.1986]
+  U4C --- JIMMI
+  U4C --- CHRISJ
+  U4C --- ANITTAN
+
+  BENTEK[Bente Kjærsgaard<br/>f. 22.07.1995]
+  U4D((Ægteskab))
+  MICHAELK --- U4D
+  BENTEK --- U4D
+  DENNISK[Dennis Kjærsgaard<br/>f. 19.12.1991]
+  RASMUSK[Rasmus Kjærsgaard<br/>f. 17.10.1993]
+  CECILIAK[Cecilia Kjærsgaard<br/>f. 09.02.1999]
+  U4D --- DENNISK
+  U4D --- RASMUSK
+  U4D --- CECILIAK
+
+  %% Andreas
+  ASTRID[Astrid<br/>f. 30.07.1938 – d. 24.07.1993]
+  U5((Ægteskab))
+  ANDR --- U5
+  ASTRID --- U5
+  KURT[Kurt Christensen<br/>f. 20.09.1963]
+  BODIL[Bodil Christensen<br/>f. 25.03.1969]
+  U5 --- KURT
+  U5 --- BODIL
+
+  ALEX[Alexandra]
+  U5A((Ægteskab))
+  KURT --- U5A
+  ALEX --- U5A
+  ALINA[Alina Christensen<br/>f. 1991]
+  U5A --- ALINA
+
+  CARSTENB[Carsten Becker<br/>f. 23.06.1995]
+  U5B((Ægteskab))
+  BODIL --- U5B
+  CARSTENB --- U5B
+  ANDERSB[Anders Becker<br/>f. 06.01.1996]
+  ASTRIDB[Astrid Becker<br/>f. 16.12.1999]
+  U5B --- ANDERSB
+  U5B --- ASTRIDB
+
+  %% Tage
+  INGER[Inger Kragelund<br/>f. 30.08.1934]
+  U6((Papirløst))
+  TAG --- U6
+  INGER --- U6
+
+  %% Bent
+  ELLY[Elly Andersen<br/>f. 15.12.1947]
+  U7((Ægteskab))
+  BENT --- U7
+  ELLY --- U7
+  BIRGIT[Birgit Christensen<br/>f. 14.03.1973]
+  LISBETH[Lisbeth Christensen<br/>f. 07.06.1974]
+  JENSO[Jens Ove Christensen<br/>f. 14.04.1977]
+  HELGAL[Helga Linda Christensen<br/>f. 04.11.1978]
+  U7 --- BIRGIT
+  U7 --- LISBETH
+  U7 --- JENSO
+  U7 --- HELGAL
+
+  JORGEN[Jørgen Jokusmen<br/>f. 06.03.1967]
+  U7A((Ægteskab))
+  BIRGIT --- U7A
+  JORGEN --- U7A
+  AMALIE[Amalie Jokusmen<br/>f. 08.05.1999]
+  RASMUSJ[Rasmus Jokusmen<br/>f. 24.05.2001]
+  MADSJ[Mads Jokusmen<br/>f. 29.05.2003]
+  LAURAJ[Laura Jokusmen<br/>f. 22.04.2005]
+  U7A --- AMALIE
+  U7A --- RASMUSJ
+  U7A --- MADSJ
+  U7A --- LAURAJ
+
+  MORTEN[Morten Hansen<br/>f. 04.12.1970]
+  U7B((Ægteskab))
+  LISBETH --- U7B
+  MORTEN --- U7B
+  CAMILLA[Camilla Hansen<br/>f. 24.05.1995]
+  CATHRINE[Cathrine Hansen<br/>f. 30.03.1997]
+  CECILIE[Cecilie Hansen<br/>f. 19.03.1999]
+  CASPER[Casper Hansen<br/>f. 04.02.2002]
+  U7B --- CAMILLA
+  U7B --- CATHRINE
+  U7B --- CECILIE
+  U7B --- CASPER
+
+  KARINA[Karina Sneftrup<br/>f. 07.02.1977]
+  U7C((Ægteskab))
+  JENSO --- U7C
+  KARINA --- U7C
+  JONASSC[Jonas Sneftrup Christensen<br/>f. 30.05.2001]
+  LUKASSC[Lukas Sneftrup Christensen<br/>f. 16.03.2004]
+  U7C --- JONASSC
+  U7C --- LUKASSC
+    `;
+
+    let pan = null;
+
+    function updateScale() {
+        if (!pan) return;
+        document.getElementById('scale').textContent = Math.round(pan.getZoom() * 100) + '%';
+    }
+
+    function fitAll() {
+        if (!pan) return;
+        pan.resize();
+        pan.fit();
+        pan.center();
+        updateScale();
+    }
+
+    // 3) Render → fix viewBox → attach pan/zoom → fit
+    mermaid.render('overviewGraph', graph).then(({ svg }) => {
+        const host = document.getElementById('svgHost');
+        host.innerHTML = svg;
+
+        const svgEl = host.querySelector('svg');
+
+        // Remove fixed size; let the container define it
+        svgEl.removeAttribute('width');
+        svgEl.removeAttribute('height');
+        svgEl.style.width = '100%';
+        svgEl.style.height = '100%';
+
+        // IMPORTANT: compute real drawing bounds and set viewBox
+        // Mermaid’s content is inside the first <g>
+        const g = svgEl.querySelector('g');
+        if (g && g.getBBox) {
+        const bb = g.getBBox();
+        // add a small margin so labels aren’t clipped
+        const pad = 20;
+        const x = bb.x - pad, y = bb.y - pad, w = bb.width + pad * 2, h = bb.height + pad * 2;
+        svgEl.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+        } else {
+        // Fallback: at least set a neutral viewBox
+        svgEl.setAttribute('viewBox', `0 0 ${svgEl.clientWidth || 1000} ${svgEl.clientHeight || 800}`);
+        }
+
+        // Now pan/zoom will have correct geometry
+        pan = svgPanZoom(svgEl, {
+        zoomEnabled: true,
+        controlIconsEnabled: false,
+        minZoom: 0.05,
+        maxZoom: 20,
+        dblClickZoomEnabled: false,
+        mouseWheelZoomEnabled: true,
+        fit: true,
+        center: true,
+        contain: false
+        });
+
+        // Defer fit until layout settles
+        requestAnimationFrame(() => { fitAll(); });
+        window.addEventListener('resize', () => requestAnimationFrame(fitAll));
+
+        // Toolbar hooks
+        document.getElementById('fitBtn').onclick = fitAll;
+        document.getElementById('centerBtn').onclick = () => { pan.center(); updateScale(); };
+        document.getElementById('zin').onclick = () => { pan.zoomBy(1.2); updateScale(); };
+        document.getElementById('zout').onclick = () => { pan.zoomBy(1 / 1.2); updateScale(); };
+        document.addEventListener('wheel', () => setTimeout(updateScale, 60), { passive: true });
+    });
+    </script>
+</body>
+</html>

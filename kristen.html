@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stamtræ – Kristen-grenen</title>
+  <style>
+    html, body { height:100%; margin:0; background:#1e1e1e; color:#e8e8e8; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; }
+    .viewer-toolbar {
+      position: fixed; top: 10px; left: 10px; z-index: 10;
+      background:#fff; color:#111; border:1px solid #ddd; border-radius:8px;
+      padding:6px 8px; display:flex; gap:6px; align-items:center;
+    }
+    .viewer-toolbar a { text-decoration:none; color:#111; margin-right:6px; }
+    .viewer-toolbar button { padding:4px 8px; }
+    .stage { width:100vw; height:100vh; overflow:hidden; }
+    #svgHost { width:100%; height:100%; }
+    #svgHost svg .edgePath path { stroke-width:1; }
+  </style>
+</head>
+<body>
+  <div class="viewer-toolbar">
+    <a href="index.html">⟵ Tilbage</a>
+    <button id="fitBtn">Fit</button>
+    <button id="centerBtn">Center</button>
+    <button id="zin">+</button>
+    <button id="zout">−</button>
+    <span id="scale">100%</span>
+  </div>
+
+  <div class="stage">
+    <div id="svgHost" aria-label="stamtræ – Kristen-grenen"></div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+
+  <script>
+    // Mermaid config (manual)
+    mermaid.initialize({ startOnLoad:false, theme:"dark", securityLevel:"loose", flowchart:{ curve:"basis" } });
+
+    // Kristen branch only
+    const graph = `
+graph TD
+  KRIS[Kristen Christensen<br/>f. 12.10.1931 – d. 06.06.2009]
+  ANNIC[Anni Christensen<br/>f. 28.04.1935]
+  U3((Ægteskab))
+  KRIS --- U3
+  ANNIC --- U3
+
+  IVAN[Ivan Christensen<br/>f. 17.05.1956]
+  LENE[Lene Christensen<br/>f. 18.07.1958]
+  CARSC[Carsten Christensen<br/>f. 23.03.1965]
+  KIRST[Kirsten Christensen<br/>f. 27.11.1966]
+  U3 --- IVAN
+  U3 --- LENE
+  U3 --- CARSC
+  U3 --- KIRST
+
+  ANNIG[Anni Gamskjær<br/>f. 10.07.1957]
+  U3A((Papirløst))
+  IVAN --- U3A
+  ANNIG --- U3A
+
+  CHRB[Christian Bundgaard<br/>f. 27.04.1955]
+  U3B((Ægteskab))
+  LENE --- U3B
+  CHRB --- U3B
+  HELLEB[Helle Bundgaard<br/>f. 26.01.1975]
+  PIAB[Pia Bundgaard<br/>f. 09.02.1978]
+  MARTB[Martin Bundgaard<br/>f. 21.09.1980]
+  DORTB[Dorte Bundgaard<br/>f. 28.10.1984]
+  U3B --- HELLEB
+  U3B --- PIAB
+  U3B --- MARTB
+  U3B --- DORTB
+
+  OLEO[Ole Olesen<br/>f. 26.01.1974]
+  U3C((Ægteskab))
+  PIAB --- U3C
+  OLEO --- U3C
+  KATRINEO[Katrine Olesen<br/>f. 27.01.2007]
+  TEISO[Teis Olesen<br/>f. 27.01.2007]
+  U3C --- KATRINEO
+  U3C --- TEISO
+
+  HENRIKO[Henrik Olsen<br/>f. 16.01.1956]
+  U3D((Ægteskab))
+  KIRST --- U3D
+  HENRIKO --- U3D
+`;
+
+
+    let pan = null;
+
+    function updateScale() {
+      if (!pan) return;
+      document.getElementById('scale').textContent = Math.round(pan.getZoom() * 100) + '%';
+    }
+
+    function fitAll() {
+      if (!pan) return;
+      pan.resize();
+      pan.fit();
+      pan.center();
+      updateScale();
+    }
+
+    // Render → set viewBox from content → attach pan/zoom → fit+center
+    mermaid.render('ingridGraph', graph).then(({ svg }) => {
+      const host = document.getElementById('svgHost');
+      host.innerHTML = svg;
+
+      const svgEl = host.querySelector('svg');
+      svgEl.removeAttribute('width');
+      svgEl.removeAttribute('height');
+      svgEl.style.width = '100%';
+      svgEl.style.height = '100%';
+
+      // Critical: compute real bounds and set viewBox so center() is correct
+      const g = svgEl.querySelector('g');
+      if (g && g.getBBox) {
+        const bb = g.getBBox();
+        const pad = 20;
+        const x = bb.x - pad, y = bb.y - pad, w = bb.width + pad * 2, h = bb.height + pad * 2;
+        svgEl.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+      } else {
+        svgEl.setAttribute('viewBox', `0 0 ${svgEl.clientWidth || 1000} ${svgEl.clientHeight || 800}`);
+      }
+
+      pan = svgPanZoom(svgEl, {
+        zoomEnabled: true,
+        controlIconsEnabled: false,
+        minZoom: 0.05,
+        maxZoom: 20,
+        dblClickZoomEnabled: false,
+        mouseWheelZoomEnabled: true,
+        fit: true,
+        center: true,
+        contain: false
+      });
+
+      requestAnimationFrame(() => { fitAll(); });
+      window.addEventListener('resize', () => requestAnimationFrame(fitAll));
+
+      // Toolbar
+      document.getElementById('fitBtn').onclick    = fitAll;
+      document.getElementById('centerBtn').onclick = () => { pan.center(); updateScale(); };
+      document.getElementById('zin').onclick       = () => { pan.zoomBy(1.2); updateScale(); };
+      document.getElementById('zout').onclick      = () => { pan.zoomBy(1/1.2); updateScale(); };
+      document.addEventListener('wheel', () => setTimeout(updateScale, 60), { passive: true });
+    });
+  </script>
+</body>
+</html>

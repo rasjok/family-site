@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stamtræ – Viewer</title>
+  <link rel="stylesheet" href="css/site.css" />
+</head>
+<body>
+<div class="viewer-toolbar">
+  <a href="index.html" style="text-decoration:none; margin-right:6px;">⟵ Tilbage</a>
+  <button id="fitBtn">Fit</button>
+  <button id="centerBtn">Center</button>
+  <button id="zin">+</button>
+  <button id="zout">−</button>
+  <span id="scale">100%</span>
+</div>
+
+<div class="stage">
+  <div id="svgHost" aria-label="stamtræ"></div>
+</div>
+
+<!-- Libraries from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+
+<script>
+// 1) Mermaid config (manual render)
+mermaid.initialize({ startOnLoad:false, theme:"dark", securityLevel:"loose", flowchart:{ curve:"basis" } });
+
+// 2) PASTE THIS PAGE'S DIAGRAM HERE (no backticks)
+const graph = `
+graph TD
+  H[Helga Nielsen Pedersen<br/>f. 05.06.1905 – d. 26.09.1969]
+  M[Martin Christensen<br/>f. 08.02.1927 – d. 04.07.1985]
+  U0((Ægteskab))
+  H --- U0
+  M --- U0
+  ING[Ingrid Christensen<br/>f. 22.02.1928 – d. ca. 1987]
+  ANNA[Anna Christensen<br/>f. 10.05.1929]
+  KRIS[Kristen Christensen<br/>f. 12.10.1931 – d. 06.06.2009]
+  EDI[Edith Christensen<br/>f. 10.02.1934 – d. 2011?]
+  ANDR[Andreas Christensen<br/>f. 20.10.1935 – d. 04.11.2009]
+  TAG[Tage Christensen<br/>f. 11.02.1939 – d. 05.04.2000]
+  BENT[Bent Christensen<br/>f. 25.10.1944]
+  U0 --- ING
+  U0 --- ANNA
+  U0 --- KRIS
+  U0 --- EDI
+  U0 --- ANDR
+  U0 --- TAG
+  U0 --- BENT
+`;
+
+// 3) Render + robust fit + pan/zoom
+let pan = null;
+function updateScale(){ if(pan) document.getElementById('scale').textContent = Math.round(pan.getZoom()*100)+'%'; }
+
+mermaid.render('graph1', graph).then(({svg})=>{
+  const host = document.getElementById('svgHost');
+  host.innerHTML = svg;
+  const svgEl = host.querySelector('svg');
+  svgEl.removeAttribute('width'); svgEl.removeAttribute('height');
+  svgEl.setAttribute('preserveAspectRatio','xMinYMin meet');
+
+  pan = svgPanZoom(svgEl, {
+    zoomEnabled:true, controlIconsEnabled:false,
+    minZoom:0.05, maxZoom:20, dblClickZoomEnabled:false, mouseWheelZoomEnabled:true,
+    fit:true, center:true, contain:false
+  });
+
+  function fitAll(){ pan.resize(); pan.fit(); pan.center(); updateScale(); }
+  setTimeout(fitAll, 50);
+  window.addEventListener('resize', ()=> setTimeout(fitAll, 50));
+
+  document.getElementById('fitBtn').onclick = fitAll;
+  document.getElementById('centerBtn').onclick = ()=>{ pan.center(); updateScale(); };
+  document.getElementById('zin').onclick = ()=>{ pan.zoomBy(1.2); updateScale(); };
+  document.getElementById('zout').onclick = ()=>{ pan.zoomBy(1/1.2); updateScale(); };
+  document.addEventListener('wheel', ()=> setTimeout(updateScale, 60), {passive:true});
+});
+</script>
+</body>
+</html>
